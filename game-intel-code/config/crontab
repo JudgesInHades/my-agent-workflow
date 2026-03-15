@@ -1,0 +1,16 @@
+# GameIntel Agent - Cron定时任务配置
+
+# 环境变量
+SHELL=/bin/bash
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+NODE_PATH=/usr/local/lib/node_modules
+
+# 工作目录
+WORKDIR=/root/.openclaw/workspace-game-intel-agent
+
+# 每天9:00执行扫描（生成报告）
+# 10:00的发送由OpenClaw heartbeat处理
+0 9 * * * cd $WORKDIR && /usr/bin/node src/scripts/daily-scan.js --format markdown --skip-analysis >> logs/cron-scan.log 2>&1
+
+# 保留原有的stargate任务
+*/5 * * * * flock -xn /tmp/stargate.lock -c '/usr/local/qcloud/stargate/admin/start.sh > /dev/null 2>&1 &'
